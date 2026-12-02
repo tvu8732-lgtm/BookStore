@@ -1,0 +1,200 @@
+﻿@model BookStore.Models.Sach
+
+@{
+    bool hienFormSua = ViewBag.HienFormSua == true;
+    bool hienBoxXacNhan = ViewBag.HienBoxXacNhan == true;
+}
+
+<h2>Sửa sách</h2>
+
+@if (hienBoxXacNhan)
+{
+    <div class="alert alert-warning">
+        <h4>Xác nhận thay đổi thông tin sách</h4>
+
+        <p><strong>Mã sách:</strong> @Model.MaSach</p>
+
+        <hr />
+
+        <h5>Thông tin cũ</h5>
+        <p>Tên sách: @ViewBag.TenCu</p>
+        <p>Tác giả: @ViewBag.TacGiaCu</p>
+        <p>Giá: @ViewBag.GiaCu VNĐ</p>
+        <p>Số lượng: @ViewBag.SoLuongCu</p>
+        <p>Thể loại: @ViewBag.TenTheLoaiCu</p>
+        <p>Mô tả: @ViewBag.MoTaCu</p>
+        <p><strong>Ảnh bìa:</strong></p>
+
+        @if (!string.IsNullOrEmpty(ViewBag.AnhBiaCu))
+        {
+            <img src="@ViewBag.AnhBiaCu"
+                 style="max-width: 100px;" />
+        }
+        else
+        {
+            <p>Chưa có ảnh bìa</p>
+        }
+
+        <hr />
+
+        <h5>Thông tin mới</h5>
+        <p>Tên sách: @Model.TenSach</p>
+        <p>Tác giả: @Model.TacGia</p>
+        <p>Giá: @Model.Gia VNĐ</p>
+        <p>Số lượng: @Model.SoLuong</p>
+        <p>Thể loại: @ViewBag.TenTheLoaiMoi</p>
+        <p>Mô tả: @Model.MoTa</p>
+        <p><strong>Mô tả:</strong> @Model.MoTa</p>
+
+        <p><strong>Ảnh bìa mới:</strong></p>
+
+        @if (!string.IsNullOrEmpty(ViewBag.AnhBiaMoi))
+        {
+            <img src="@ViewBag.AnhBiaMoi"
+                 alt="Ảnh bìa mới"
+                 style="max-width: 120px; max-height: 160px;" />
+        }
+        else
+        {
+            <p class="text-muted">
+                Không thay đổi ảnh bìa.
+            </p>
+        }
+
+        <p class="mt-3">Bạn có chắc chắn muốn cập nhật thông tin này không?</p>
+
+        <form asp-action="ConfirmEdit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="MaSach" />
+            <input type="hidden" asp-for="TenSach" />
+            <input type="hidden" asp-for="TacGia" />
+            <input type="hidden" asp-for="Gia" />
+            <input type="hidden" asp-for="SoLuong" />
+            <input type="hidden" asp-for="MaTheLoai" />
+            <input type="hidden" asp-for="MoTa" />
+            <input type="hidden" name="tenFileAnhTam" value="@ViewBag.TenFileAnhTam" />
+
+            <button type="submit" class="btn btn-success">
+                Xác nhận sửa
+            </button>
+
+            <a asp-action="Edit"
+               asp-route-maSach="@Model.MaSach"
+               class="btn btn-secondary">
+                Hủy sửa
+            </a>
+        </form>
+    </div>
+}
+else if (!hienFormSua)
+{
+    <form action="/Home/Edit" method="get">
+        <div class="mb-3">
+            <label class="form-label">ID sách</label>
+            <input type="number"
+                   name="maSach"
+                   class="form-control"
+                   placeholder="Nhập ID sách cần sửa"
+                   min="1"
+                   required />
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            Tiếp tục
+        </button>
+    </form>
+
+    @if (ViewBag.ThongBaoLoi != null)
+    {
+        <p class="text-danger">@ViewBag.ThongBaoLoi</p>
+    }
+}
+else
+{
+    <form asp-controller="Home"
+          asp-action="Edit"
+          method="post"
+          enctype="multipart/form-data">
+
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="MaSach" />
+
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <label class="form-label">ID sách đang sửa: @Model.MaSach</label>
+
+        <div class="mb-3">
+            <label>Tên sách</label>
+            <input asp-for="TenSach" class="form-control" />
+            <span asp-validation-for="TenSach" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label>Tên tác giả</label>
+            <input asp-for="TacGia" class="form-control" />
+            <span asp-validation-for="TacGia" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label>Giá</label>
+            <input asp-for="Gia" class="form-control" />
+            <span asp-validation-for="Gia" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label>Số lượng</label>
+            <input asp-for="SoLuong" class="form-control" />
+            <span asp-validation-for="SoLuong" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="MaTheLoai">Thể loại</label>
+
+            <select asp-for="MaTheLoai"
+                    asp-items="ViewBag.DanhSachTheLoai"
+                    class="form-select">
+                <option value="">-- Chọn thể loại --</option>
+            </select>
+
+            <span asp-validation-for="MaTheLoai" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="MoTa">Mô tả sách</label>
+            <textarea asp-for="MoTa"
+                      class="form-control"
+                      rows="4"></textarea>
+            <span asp-validation-for="MoTa"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label>Ảnh bìa hiện tại</label>
+
+            @if (!string.IsNullOrEmpty(Model.AnhBia))
+            {
+                <div class="mb-2">
+                    <img src="@Model.AnhBia"
+                         alt="Ảnh bìa sách"
+                         style="max-width: 150px; max-height: 200px;" />
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">Sách chưa có ảnh bìa.</p>
+            }
+        </div>
+
+        <div class="mb-3">
+            <label>Chọn ảnh bìa mới (không bắt buộc)</label>
+            <input type="file"
+                   name="anhBiaFile"
+                   class="form-control"
+                   accept=".jpg,.jpeg,.png,.webp" />
+        </div>
+
+        <button type="submit" class="btn btn-warning">
+            Sửa sách
+        </button>
+    </form>
+}

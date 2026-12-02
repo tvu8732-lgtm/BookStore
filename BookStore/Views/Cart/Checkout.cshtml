@@ -1,0 +1,60 @@
+﻿@model BookStore.ViewModels.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Xác nhận thanh toán";
+}
+
+<h2 class="mb-4">Thông tin nhận hàng</h2>
+
+<form asp-controller="Cart"
+      asp-action="Checkout"
+      method="post">
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="TenNguoiNhan"
+               class="form-label">Tên người nhận</label>
+
+        <input asp-for="TenNguoiNhan"
+               class="form-control" />
+
+        <span asp-validation-for="TenNguoiNhan"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="DiaChiNhanHang"
+               class="form-label">Địa chỉ nhận hàng</label>
+
+        <textarea asp-for="DiaChiNhanHang"
+                  class="form-control"
+                  rows="3"></textarea>
+
+        <span asp-validation-for="DiaChiNhanHang"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SoDienThoai"
+               class="form-label">Số điện thoại</label>
+
+        <input asp-for="SoDienThoai"
+               class="form-control" />
+
+        <span asp-validation-for="SoDienThoai"
+              class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Tiếp tục thanh toán
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Quay lại giỏ hàng
+    </a>
+</form>
+
+@section Scripts {<partial name="_ValidationScriptsPartial" />}

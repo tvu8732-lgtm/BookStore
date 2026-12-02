@@ -1,0 +1,87 @@
+﻿@model BookStore.Models.NapTienViewModel
+
+@{
+    ViewData["Title"] = "Nạp tiền vào ví";
+}
+
+<div class="container mt-4 mb-5">
+
+    <h2 class="mb-4">Nạp tiền vào ví</h2>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">Nạp tiền mô phỏng</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="alert alert-info">
+                Đây là chức năng nạp tiền mô phỏng,
+                không thực hiện giao dịch ngân hàng thực tế.
+            </div>
+
+            <form asp-controller="Account"
+                  asp-action="NapTien"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="SoTien" class="form-label fw-bold">
+                        Số tiền muốn nạp
+                    </label>
+
+                    <div class="input-group">
+                        <input asp-for="SoTien"
+                               class="form-control"
+                               type="number"
+                               min="10000"
+                               max="100000000"
+                               step="1000"
+                               placeholder="Nhập số tiền muốn nạp" />
+
+                        <span class="input-group-text">VNĐ</span>
+                    </div>
+
+                    <span asp-validation-for="SoTien"
+                          class="text-danger">
+                    </span>
+
+                    <div class="form-text">
+                        Số tiền nạp tối thiểu 10.000đ,
+                        tối đa 100.000.000đ mỗi lần.
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a asp-controller="Account"
+                       asp-action="Details"
+                       class="btn btn-outline-secondary">
+                        Hủy
+                    </a>
+
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-wallet2 me-1"></i>
+                        Xác nhận nạp tiền
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

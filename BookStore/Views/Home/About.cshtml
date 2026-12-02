@@ -1,0 +1,229 @@
+﻿
+@model List<BookStore.Models.DonHang>
+
+@{
+    ViewData["Title"] = "Dashboard quản trị";
+}
+
+<div class="container-fluid mt-4 mb-5">
+
+    <h2 class="mb-4">Tổng quan BookStore</h2>
+
+    @* 1. Thống kê kho sách *@
+    <h4 class="mb-3">Thống kê kho sách</h4>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Tổng số đầu sách</h6>
+                    <h3 class="text-primary">@ViewBag.SoDauSach</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Tổng số lượng tồn kho</h6>
+                    <h3 class="text-success">@ViewBag.TongTonKho</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Giá trị tồn kho</h6>
+                    <h3 class="text-warning">
+                        @(((decimal)ViewBag.TongGiaTri).ToString("N0")) VNĐ
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Sách đã hết hàng</h6>
+                    <h3 class="text-danger">@ViewBag.SoSachHetHang</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    @* 2. Thống kê đơn hàng *@
+    <h4 class="mb-3">Thống kê đơn hàng</h4>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Tổng số đơn hàng</h6>
+                    <h3 class="text-primary">@ViewBag.TongDonHang</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Đơn hàng chờ xác nhận</h6>
+                    <h3 class="text-warning">@ViewBag.DonHangChoXacNhan</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Đơn hàng thành công</h6>
+                    <h3 class="text-success">@ViewBag.DonHangThanhCong</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Tổng số sách đã bán</h6>
+                    <h3 class="text-info">@ViewBag.SoSachDaBan</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    @* 3. Thống kê doanh thu *@
+    <h4 class="mb-3">Thống kê doanh thu</h4>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Tổng doanh thu</h6>
+                    <h3 class="text-success">
+                        @(((decimal)ViewBag.TongDoanhThu).ToString("N0")) VNĐ
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Doanh thu tháng này</h6>
+                    <h3 class="text-primary">
+                        @(((decimal)ViewBag.DoanhThuThang).ToString("N0")) VNĐ
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    @* 4. Danh sách đơn hàng mới nhất *@
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">5 đơn hàng mới nhất</h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="alert alert-info mb-0">
+                    Chưa có đơn hàng nào.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Mã đơn hàng</th>
+                                <th>Tài khoản</th>
+                                <th>Người nhận</th>
+                                <th>Ngày đặt</th>
+                                <th>Tổng tiền</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var dh in Model)
+                            {
+                                <tr>
+                                    <td class="fw-bold">@dh.MaDonHang</td>
+
+                                    <td>
+                                        @(dh.User?.UserName ?? "Không xác định")
+                                    </td>
+
+                                    <td>@dh.TenNguoiNhan</td>
+
+                                    <td>
+                                        @dh.NgayDat.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                                    </td>
+
+                                    <td class="fw-bold text-success">
+                                        @dh.TongTien.ToString("N0") VNĐ
+                                    </td>
+
+                                    <td>
+                                        @if (dh.TrangThai == "Giao Dịch Thành Công")
+                                        {
+                                            <span class="badge bg-success">
+                                                Giao Dịch Thành Công
+                                            </span>
+                                        }
+                                        else if (dh.TrangThai == "Chờ Xác Nhận")
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Chờ Xác Nhận
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                @dh.TrangThai
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <a asp-controller="Account"
+                                           asp-action="ChiTietDonHang"
+                                           asp-route-id="@dh.MaDonHang"
+                                           class="btn btn-sm btn-primary">
+                                            Chi tiết
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>
+
+
+

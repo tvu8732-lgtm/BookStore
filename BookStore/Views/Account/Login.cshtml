@@ -1,0 +1,73 @@
+﻿@model BookStore.Models.LoginViewModel
+
+<h2>Đăng nhập BookStore</h2>
+
+<form asp-controller="Account" asp-action="Login" method="post">
+    @Html.AntiForgeryToken()
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div>
+        <label asp-for="UserName">Tên đăng nhập</label>
+        <input asp-for="UserName"
+               class="form-control"
+               placeholder="Nhập tên đăng nhập" />
+        <span asp-validation-for="UserName"></span>
+    </div>
+
+    <div>
+        <label asp-for="Password">Mật khẩu</label>
+
+        <div class="input-group">
+            <input asp-for="Password"
+                   type="password"
+                   class="form-control"
+                   placeholder="Nhập mật khẩu" />
+
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    onclick="togglePassword('Password', 'eyePassword')">
+                <i class="bi bi-eye" id="eyePassword"></i>
+            </button>
+        </div>
+
+        <span asp-validation-for="Password"></span>
+    </div>
+
+    <div>
+        <p>Loại tài khoản:</p>
+
+        <input asp-for="IsAdminLogin" type="radio" value="true" />
+        <label>Đăng nhập Admin</label>
+
+        <input asp-for="IsAdminLogin" type="radio" value="false" checked />
+        <label>Đăng nhập Customer</label>
+    </div>
+
+    <br />
+
+    <button type="submit" class="btn btn-primary">Đăng nhập</button>
+</form>
+
+<p>
+    Chưa có tài khoản?
+    <a asp-controller="Account" asp-action="Register">Đăng ký</a>
+</p>
+
+@section Scripts {
+    <script>
+        function togglePassword(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.replace("bi-eye", "bi-eye-slash");
+            }
+            else {
+                input.type = "password";
+                icon.classList.replace("bi-eye-slash", "bi-eye");
+            }
+        }
+    </script>
+}

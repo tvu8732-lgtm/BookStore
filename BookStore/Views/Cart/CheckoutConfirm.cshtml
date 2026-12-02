@@ -1,0 +1,123 @@
+﻿
+@model BookStore.ViewModels.CheckoutConfirmViewModel
+
+@{
+    ViewData["Title"] = "Xác nhận đơn hàng";
+}
+
+<h2 class="mb-4">Xác nhận đơn hàng</h2>
+
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        Thông tin tài khoản
+    </div>
+
+    <div class="card-body">
+        <p><strong>Tên tài khoản:</strong> @Model.TenTaiKhoan</p>
+        <p><strong>Số dư hiện tại:</strong> @Model.SoDuHienTai.ToString("N0") VNĐ</p>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        Thông tin nhận hàng
+    </div>
+
+    <div class="card-body">
+        <p><strong>Người nhận:</strong> @Model.TenNguoiNhan</p>
+        <p><strong>Địa chỉ:</strong> @Model.DiaChiNhanHang</p>
+        <p><strong>Số điện thoại:</strong> @Model.SoDienThoai</p>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        Danh sách sản phẩm
+    </div>
+
+    <div class="card-body table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Ảnh bìa</th>
+                    <th>Tên sách</th>
+                    <th>Đơn giá</th>
+                    <th>Số lượng</th>
+                    <th>Thành tiền</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model.DanhSachSach)
+                {
+                    <tr>
+                        <td>
+                            <img src="@item.AnhBia"
+                                 alt="@item.TenSach"
+                                 style="width: 60px; height: 80px; object-fit: contain;" />
+                        </td>
+
+                        <td>@item.TenSach</td>
+
+                        <td>@item.DonGia.ToString("N0") VNĐ</td>
+
+                        <td>@item.SoLuong</td>
+
+                        <td>@item.ThanhTien.ToString("N0") VNĐ</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body text-end">
+        <h5>
+            Tổng thanh toán:
+            <span class="text-danger">
+                @Model.TongTien.ToString("N0") VNĐ
+            </span>
+        </h5>
+
+        <h5>
+            Số dư sau thanh toán:
+            <span class="text-success">
+                @Model.SoDuSauThanhToan.ToString("N0") VNĐ
+            </span>
+        </h5>
+    </div>
+</div>
+
+<form asp-controller="Cart"
+      asp-action="ConfirmCheckout"
+      method="post">
+
+    @Html.AntiForgeryToken()
+
+    <input type="hidden"
+       name="MaXacNhan"
+       value="@Model.MaXacNhan" />
+
+    <input type="hidden" name="TenNguoiNhan"
+           value="@Model.TenNguoiNhan" />
+
+    <input type="hidden" name="DiaChiNhanHang"
+           value="@Model.DiaChiNhanHang" />
+
+    <input type="hidden" name="SoDienThoai"
+           value="@Model.SoDienThoai" />
+
+    <div class="d-flex justify-content-end gap-2">
+        <a asp-controller="Cart"
+           asp-action="Checkout"
+           class="btn btn-outline-secondary">
+            Quay lại
+        </a>
+
+        <button type="submit" class="btn btn-success">
+            <i class="bi bi-check-circle"></i>
+            Xác nhận thanh toán
+        </button>
+    </div>
+</form>

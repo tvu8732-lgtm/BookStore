@@ -1,0 +1,226 @@
+﻿
+@model IEnumerable<BookStore.Models.GiaoDichVi>
+
+@{
+    ViewData["Title"] = "Quản lý giao dịch";
+}
+
+<div class="container-fluid mt-4 mb-5">
+
+    <h2 class="mb-4">Quản lý lịch sử giao dịch</h2>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">Lịch sử giao dịch toàn hệ thống</h5>
+        </div>
+
+        <div class="card-body">
+            
+            <form asp-controller="Account"
+                  asp-action="QuanLyGiaoDich"
+                  method="get"
+                  class="row g-3 mb-4">
+
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Tên tài khoản</label>
+                    <input type="text"
+                           name="tenTaiKhoan"
+                           value="@Context.Request.Query["tenTaiKhoan"]"
+                           class="form-control"
+                           placeholder="Nhập tên tài khoản..." />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Loại giao dịch</label>
+                    <select name="loaiGiaoDich" class="form-select">
+                        <option value="">Tất cả giao dịch</option>
+
+                        <option value="NapTien"
+                                selected="@(Context.Request.Query["loaiGiaoDich"] == "NapTien")">
+                            Nạp tiền
+                        </option>
+
+                        <option value="ThanhToan"
+                                selected="@(Context.Request.Query["loaiGiaoDich"] == "ThanhToan")">
+                            Thanh toán
+                        </option>
+
+                        <option value="NhanTien"
+                                selected="@(Context.Request.Query["loaiGiaoDich"] == "NhanTien")">
+                            Nhận tiền
+                        </option>
+
+                        <option value="HoanTien"
+                                selected="@(Context.Request.Query["loaiGiaoDich"] == "HoanTien")">
+                            Hoàn tiền
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fw-bold">Từ ngày</label>
+                    <input type="date"
+                           name="tuNgay"
+                           value="@Context.Request.Query["tuNgay"]"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fw-bold">Đến ngày</label>
+                    <input type="date"
+                           name="denNgay"
+                           value="@Context.Request.Query["denNgay"]"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i>
+                        Lọc
+                    </button>
+
+                    <a asp-controller="Account"
+                       asp-action="QuanLyGiaoDich"
+                       class="btn btn-outline-secondary">
+                        Đặt lại
+                    </a>
+                </div>
+
+            </form>
+
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="alert alert-info mb-0">
+                    Hiện chưa có giao dịch nào trong hệ thống.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Mã giao dịch</th>
+                                <th>Tài khoản</th>
+                                <th>Mã ví</th>
+                                <th>Ngày giao dịch</th>
+                                <th>Loại giao dịch</th>
+                                <th style="min-width: 130px;">Số tiền (VND)</th>
+                                <th style="min-width: 130px;">Số dư trước (VND)</th>
+                                <th style="min-width: 130px;">Số dư sau (VND)</th>
+                                <th>Mô tả</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var gd in Model)
+                            {
+                                <tr>
+                                    <td class="fw-bold">
+                                        @gd.MaGiaoDichCode
+                                    </td>
+
+                                    <td>
+                                        @(gd.ViTien?.User?.UserName ?? "Không xác định")
+                                    </td>
+
+                                    <td>
+                                        @gd.MaVi
+                                    </td>
+
+                                    <td>
+                                        @(gd.NgayGiaoDich.ToLocalTime().ToString("dd/MM/yyyy HH:mm"))
+                                    </td>
+
+                                    <td>
+                                        @if (gd.LoaiGiaoDich == "NapTien")
+                                        {
+                                            <span class="badge bg-success">
+                                                Nạp tiền
+                                            </span>
+                                        }
+                                        else if (gd.LoaiGiaoDich == "ThanhToan")
+                                        {
+                                            <span class="badge bg-danger">
+                                                Thanh toán
+                                            </span>
+                                        }
+                                        else if (gd.LoaiGiaoDich == "NhanTien")
+                                        {
+                                            <span class="badge bg-primary">
+                                                Nhận tiền
+                                            </span>
+                                        }
+                                        else if (gd.LoaiGiaoDich == "HoanTien")
+                                        {
+                                            <span class="badge bg-info">
+                                                Hoàn tiền
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                @gd.LoaiGiaoDich
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td class="fw-bold">
+                                        @gd.SoTien.ToString("N0")
+                                    </td>
+
+                                    <td>
+                                        @gd.SoDuTruoc.ToString("N0")
+                                    </td>
+
+                                    <td>
+                                        @gd.SoDuSau.ToString("N0")
+                                    </td>
+
+                                    <td>
+                                        @(gd.MoTa ?? "Không có mô tả")
+                                    </td>
+
+                                    <td>
+                                        @if (gd.LoaiGiaoDich == "ThanhToan" && gd.MaDonHang.HasValue)
+                                        {
+                                            <a asp-controller="Account"
+                                               asp-action="ChiTietDonHang"
+                                               asp-route-id="@gd.MaDonHang"
+                                               class="btn btn-sm btn-primary">
+                                                <i class="bi bi-eye me-1"></i>
+                                                Chi tiết
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end mt-3">
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Quay lại
+        </a>
+    </div>
+
+</div>
+

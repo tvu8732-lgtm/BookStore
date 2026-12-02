@@ -1,0 +1,83 @@
+﻿@model BookStore.Models.RegisterViewModel
+
+<h2>Đăng ký tài khoản Customer</h2>
+
+<form asp-controller="Account" asp-action="Register" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All"
+         class="text-danger"></div>
+
+    <div>
+        <label asp-for="UserName">Tên đăng nhập</label>
+        <input asp-for="UserName"
+               class="form-control" 
+               placeholder="Nhập tên đăng nhập"/>
+        <span asp-validation-for="UserName"></span>
+    </div>
+
+    <div>
+        <label asp-for="Email">Email</label>
+        <input asp-for="Email"
+               class="form-control" 
+               placeholder="Nhập tên Email đăng ký" />
+        <span asp-validation-for="Email"></span>
+    </div>
+
+    <div>
+        <label asp-for="Password">Mật khẩu</label>
+
+        <div class="input-group">
+            <input asp-for="Password"
+                   type="password"
+                   class="form-control"
+                   placeholder="Nhập mật khẩu" />
+
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    onclick="togglePassword('Password', 'eyePassword')">
+                <i class="bi bi-eye" id="eyePassword"></i>
+            </button>
+        </div>
+
+        <span asp-validation-for="Password"></span>
+    </div>
+
+    <div>
+        <label asp-for="ConfirmPassword">Xác nhận mật khẩu</label>
+
+        <div class="input-group">
+            <input asp-for="ConfirmPassword"
+                   type="password"
+                   class="form-control"
+                   placeholder="Xác nhận lại mật khẩu" />
+
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    onclick="togglePassword('ConfirmPassword', 'eyeConfirmPassword')">
+                <i class="bi bi-eye" id="eyeConfirmPassword"></i>
+            </button>
+        </div>
+
+        <span asp-validation-for="ConfirmPassword"></span>
+    </div>
+    <br />
+    <button type="submit" class="btn btn-success">Đăng ký</button>
+</form>
+
+@section Scripts {
+    <script>
+        function togglePassword(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.replace("bi-eye", "bi-eye-slash");
+            }
+            else {
+                input.type = "password";
+                icon.classList.replace("bi-eye-slash", "bi-eye");
+            }
+        }
+    </script>
+}

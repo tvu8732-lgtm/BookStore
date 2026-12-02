@@ -1,0 +1,150 @@
+﻿
+@model BookStore.Models.ApplicationUser
+
+@{
+    ViewData["Title"] = "Chi tiết tài khoản";
+    var viTien = Model.ViTien;
+}
+
+<div class="container mt-4 mb-5">
+
+    <h2 class="mb-4">Chi tiết tài khoản</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+
+        </div>
+    }
+
+    @* KHU VỰC 1: THÔNG TIN CÁ NHÂN *@
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-person-circle me-2"></i>
+                Thông tin cá nhân
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row mb-3">
+                <div class="col-md-4 fw-bold">Tên đăng nhập:</div>
+                <div class="col-md-8">@Model.UserName</div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4 fw-bold">Email:</div>
+                <div class="col-md-8">
+                    @(Model.Email ?? "Chưa cập nhật")
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4 fw-bold">Số điện thoại:</div>
+                <div class="col-md-8">
+                    @(Model.PhoneNumber ?? "Chưa cập nhật")
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 fw-bold">Địa chỉ nhận hàng:</div>
+                <div class="col-md-8">
+                    @(Model.DiaChiNhanHang ?? "Chưa cập nhật")
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    @* KHU VỰC 2: THÔNG TIN VÍ TIỀN *@
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-wallet2 me-2"></i>
+                Thông tin ví tiền
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (viTien != null)
+            {
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Mã ví:</div>
+                    <div class="col-md-8">
+                        <span class="badge bg-secondary fs-6">
+                            @viTien.MaVi
+                        </span>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Chủ sở hữu:</div>
+                    <div class="col-md-8">@Model.UserName</div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4 fw-bold">Số dư hiện tại:</div>
+                    <div class="col-md-8 text-success fw-bold fs-5">
+                        @viTien.SoDu.ToString("N0") ₫
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 fw-bold">Ngày tạo ví:</div>
+                    <div class="col-md-8">
+                        @viTien.NgayTao.ToString("dd/MM/yyyy HH:mm")
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-end">
+                    <a asp-controller="Account"
+                       asp-action="NapTien"
+                       class="btn btn-success">
+                        <i class="bi bi-wallet2 me-1"></i>
+                        Nạp tiền
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning mb-0">
+                    Tài khoản chưa có ví tiền.
+                </div>
+            }
+
+        </div>
+    </div>
+
+
+    <div class="d-flex justify-content-end gap-2">
+
+    <a asp-controller="Home"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+        Quay lại
+    </a>
+
+    <a asp-controller="Account"
+       asp-action="Edit"
+       class="btn btn-primary">
+        <i class="bi bi-pencil-square me-1"></i>
+        Chỉnh sửa thông tin
+    </a>
+
+</div>
+
+</div>

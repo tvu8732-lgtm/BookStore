@@ -1,0 +1,215 @@
+﻿@model BookStore.Models.Cart
+
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    var cartItems = Model?.CartItems;
+}
+
+<h2 class="mb-4">Giỏ hàng của tôi</h2>
+
+@if (TempData["ThongBao"] != null)
+{
+    <div class="alert alert-warning">
+        @TempData["ThongBao"]
+    </div>
+}
+
+@if (cartItems == null || !cartItems.Any())
+{
+    <div class="alert alert-info">
+        Giỏ hàng của bạn hiện đang trống.
+    </div>
+
+    <a asp-controller="Home"
+    asp-action="Index"
+    class="btn btn-primary">
+        Tiếp tục mua sắm
+    </a>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Ảnh bìa</th>
+                    <th>Tên sách</th>
+                    <th>Đơn giá</th>
+                    <th>Số lượng</th>
+                    <th>Thành tiền</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in cartItems)
+                {
+                    <tr>
+                        <td>
+                            <img src="@item.Sach?.AnhBia"
+                            alt="@item.Sach?.TenSach"
+                            style="width: 80px; height: 100px; object-fit: contain;" />
+                        </td>
+
+                        <td>@item.Sach?.TenSach</td>
+
+                        <td>
+                            <div>
+                                @item.Sach?.Gia.ToString("N0") VNĐ
+                            </div>
+                            <div class="text-muted small">
+                                Tồn kho: @item.Sach?.SoLuong
+                            </div>
+                        </td>
+
+                        <td>
+                            <form asp-controller="Cart"
+                                  asp-action="UpdateQuantity"
+                                  method="post"
+                                  class="d-flex align-items-center gap-2">
+
+                                <input type="hidden" name="maCartItem"
+                                       value="@item.MaCartItem" />
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary btn-sm"
+                                        onclick="changeQuantity(this, -1)">
+                                    −
+                                </button>
+
+                                <input type="number"
+                                       name="soLuong"
+                                       value="@item.SoLuong"
+                                       min="1"
+                                       max="@item.Sach!.SoLuong"
+                                       class="form-control text-center"
+                                       style="width: 65px;"
+                                       onchange="validateAndSubmit(this)" />
+
+                                <div class="text-danger small mt-1 quantity-warning d-none"
+                                     style="max-width: 180px;">
+                                </div>
+
+                                <button type="button"
+                                        class="btn btn-outline-primary btn-sm"
+                                        onclick="changeQuantity(this, 1)">
+                                    +
+                                </button>
+                            </form>
+                        </td>
+
+                        <td>
+                            @((item.Sach?.Gia ?? 0) * item.SoLuong)
+                            VNĐ
+                        </td>
+
+                        <td>
+                            <form asp-controller="Cart"
+                                  asp-action="RemoveFromCart"
+                                  method="post"
+                                  onsubmit="return confirm('Bạn có chắc muốn xóa sách này khỏi giỏ hàng?');">
+
+                                <input type="hidden" name="maCartItem"
+                                       value="@item.MaCartItem" />
+
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="bi bi-trash"></i>
+                                    Xóa
+                                </button>
+                            </form>
+                        </td>
+
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="text-end mt-4">
+            <h4>
+                Tổng tiền:
+                <span class="text-danger">
+                    @cartItems.Sum(item =>
+                        (item.Sach?.Gia ?? 0) * item.SoLuong).ToString("N0") VNĐ
+                </span>
+            </h4>
+        </div>
+
+        <div class="text-end mt-3">
+            <a asp-controller="Cart"
+               asp-action="Checkout"
+               class="btn btn-success btn-lg"
+               onclick="return validateCartBeforeCheckout()">
+                <i class="bi bi-credit-card"></i>
+                Tiến hành thanh toán
+            </a>
+        </div>
+
+    </div>
+}
+
+<script>
+    function validateAndSubmit(input) {
+        const form = input.closest("form");
+        const warning = form.querySelector(".quantity-warning");
+
+        const min = Number(input.min);
+        const max = Number(input.max);
+        const value = Number(input.value);
+
+        if (!Number.isInteger(value) || value < min || value > max) {
+            warning.textContent = `Số lượng phải từ ${min} đến ${max}. Hiện tại chỉ còn ${max} cuốn trong kho.`;
+
+            warning.classList.remove("d-none");
+
+            return false;
+        }
+
+        warning.textContent = "";
+        warning.classList.add("d-none");
+
+        form.requestSubmit();
+        return true;
+    }
+
+    function changeQuantity(button, amount) {
+        const form = button.closest("form");
+        const input = form.querySelector('input[name="soLuong"]');
+
+        let value = Number(input.value);
+
+        if (!Number.isInteger(value)) {
+            value = Number(input.min);
+        }
+
+        value += amount;
+        input.value = value;
+
+        validateAndSubmit(input);
+    }
+
+    function validateCartBeforeCheckout() 
+    {
+        const inputs = document.querySelectorAll('input[name="soLuong"]');
+
+        let isValid = true;
+
+        inputs.forEach(input => {
+            const min = Number(input.min);
+            const max = Number(input.max);
+            const value = Number(input.value);
+
+            if (!Number.isInteger(value) || value < min || value > max) 
+            {
+                const warning = input.closest("form").querySelector(".quantity-warning");
+
+                warning.textContent = `Số lượng phải từ ${min} đến ${max}. Hiện tại chỉ còn ${max} cuốn trong kho.`;
+
+                warning.classList.remove("d-none");
+
+                isValid = false;
+            }
+        });
+
+        return isValid;
+    }
+</script>
