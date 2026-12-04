@@ -476,8 +476,6 @@ namespace BookStore.Controllers
             }
             catch
             {
-                // Nếu Database cập nhật thất bại,
-                // cố gắng đưa ảnh mới về thư mục tạm
                 if (duongDanFileMoi != null && System.IO.File.Exists(duongDanFileMoi))
                 {
                     System.IO.File.Move(duongDanFileMoi,
@@ -490,9 +488,7 @@ namespace BookStore.Controllers
                 throw;
             }
 
-            // 7. Chỉ xóa ảnh cũ sau khi Database cập nhật thành công
-            if (!string.IsNullOrWhiteSpace(anhBiaCu) &&
-                duongDanAnhMoi != null)
+            if (!string.IsNullOrWhiteSpace(anhBiaCu) && duongDanAnhMoi != null)
             {
                 string tenAnhCu = Path.GetFileName(anhBiaCu);
 
